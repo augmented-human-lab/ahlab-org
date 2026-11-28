@@ -294,6 +294,24 @@
   position: relative;
 }
 .profile-photo img { width: 100%; height: 100%; object-fit: cover; }
+/* No portrait on record: initials on the same panel the photo would fill. */
+.person-photo-placeholder {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--color-neutral-30);
+  color: var(--color-neutral-70);
+  font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(28px, 22cqw, 84px); line-height: 1;
+  letter-spacing: -0.02em;
+}
+.profile-photo, .person-card-photo { container-type: inline-size; }
+.hex-inner.is-initials {
+  display: flex; align-items: center; justify-content: center;
+  color: var(--color-neutral-70);
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 30cqw; line-height: 1;
+}
+.hex { container-type: inline-size; }
 .profile-photo::after {
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(221deg, rgba(0,215,238,.1) 0%, rgba(97,0,255,.06) 100%);

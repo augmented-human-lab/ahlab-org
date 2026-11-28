@@ -424,8 +424,16 @@
       const quadY = (u.y - midUy) < 0 ? 't' : 'b';
       const quadX = (u.x - midUx) < 0 ? 'l' : 'r';
       hex.dataset.quad = quadY + quadX;
-      hex.innerHTML =
-        `<span class="hex-inner" style="background-image:url('${photo.replace(/"/g, '&quot;')}')"></span>`;
+      // No portrait → initials on the neutral hex instead of an empty url('').
+      if (photo) {
+        hex.innerHTML =
+          `<span class="hex-inner" style="background-image:url('${photo.replace(/"/g, '&quot;')}')"></span>`;
+      } else {
+        const span = document.createElement('span');
+        span.className = 'hex-inner is-initials';
+        span.textContent = card.dataset.initials || '';
+        hex.appendChild(span);
+      }
       frag.appendChild(hex);
     });
     hive.innerHTML = '';
