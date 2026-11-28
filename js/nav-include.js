@@ -16,6 +16,14 @@
     document.head.appendChild(s);
   })();
 
+  // ↑ / ↓ page through sections (skips dashboards/editors on its own).
+  (function loadSectionPaging() {
+    var s = document.createElement('script');
+    s.src = '/js/section-paging.js';
+    s.defer = true;
+    document.head.appendChild(s);
+  })();
+
   var mount = document.getElementById('site-nav-mount');
   if (!mount) return;
   fetch('/nav.html', { cache: 'no-cache' })

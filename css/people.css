@@ -1014,6 +1014,15 @@ a.profile-pub-title:hover { color: var(--color-accent); }
     justify-content: center;
     scroll-snap-align: center;
   }
+  /* The stage is 16:9 of the page width, which on short laptop screens is
+     taller than the band between the nav and the docked filter bar, so the
+     top and bottom hexes were cut. Cap it to that band (nav ≈84px + filter
+     bar ≈63px + breathing room); the hive layout reads the stage's
+     clientHeight, so the hexes shrink to fit. */
+  body.view-honeycomb .hive-stage { max-height: calc(100vh - 130px); }
+  /* Snap centring uses the same band as the ↑/↓ paging, not the full
+     window (section-paging.js centres between nav and the bottom bar). */
+  html:has(body.view-honeycomb) { scroll-padding-top: 84px; scroll-padding-bottom: 63px; }
 }
 .hive-stage {
   position: relative;
@@ -1090,7 +1099,7 @@ a.profile-pub-title:hover { color: var(--color-accent); }
   gap: 3px;
   opacity: 0;
   pointer-events: none;
-  transition: opacity .18s ease;
+  transition: opacity .35s ease;
 }
 .hex-corner-card.is-visible { opacity: 1; }
 .hex-corner-card .hcc-name {

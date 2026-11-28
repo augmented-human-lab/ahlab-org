@@ -274,45 +274,74 @@
   // chosen by the hex's quadrant within its cluster (data-quad, set in
   // layoutHive): top-left hexes surface top-left, etc. One element,
   // repositioned via .at-{tl,tr,bl,br} classes, reused across all hives.
-  let hexHoverCard = null;
-  function ensureHexHoverCard() {
-    if (hexHoverCard) return hexHoverCard;
-    hexHoverCard = document.createElement('div');
-    hexHoverCard.className = 'hex-corner-card';
-    hexHoverCard.setAttribute('aria-hidden', 'true');
-    hexHoverCard.innerHTML =
+  // Two card elements cross-fade: moving to another hex fades the old name
+  // out where it was while the new one fades in (CSS opacity transition),
+  // instead of swapping the text in place. Leaving the hive fades it out.
+  const hexHoverCards = [];
+  let hexActive = -1;          // index of the card currently shown, or -1
+  let hexActiveEl = null;      // the hex whose details are shown
+  let hexHideTimer = 0;
+  function makeHexHoverCard() {
+    const el = document.createElement('div');
+    el.className = 'hex-corner-card';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML =
       '<span class="hcc-name"></span><span class="hcc-role"></span>' +
       '<span class="hcc-period"></span>';
-    document.body.appendChild(hexHoverCard);
-    return hexHoverCard;
+    document.body.appendChild(el);
+    return el;
+  }
+  function fillHexHoverCard(card, hex) {
+    card.querySelector('.hcc-name').textContent = hex.dataset.name || '';
+    card.querySelector('.hcc-role').textContent = hex.dataset.role || '';
+    // Alumni get an extra bracketed period row (e.g. "[2002–2004]").
+    const periodEl = card.querySelector('.hcc-period');
+    if (hex.dataset.period) {
+      periodEl.textContent = `[${hex.dataset.period}]`;
+      periodEl.hidden = false;
+    } else {
+      periodEl.textContent = '';
+      periodEl.hidden = true;
+    }
+    card.classList.remove('at-tl', 'at-tr', 'at-bl', 'at-br');
+    card.classList.add(QUAD_CLASS[hex.dataset.quad] || 'at-tl');
+  }
+  function showHexDetails(hex) {
+    clearTimeout(hexHideTimer);
+    if (hex === hexActiveEl && hexActive >= 0) return;
+    if (!hexHoverCards.length) hexHoverCards.push(makeHexHoverCard(), makeHexHoverCard());
+    const next = hexActive === 0 ? 1 : 0;
+    if (hexActive >= 0) hexHoverCards[hexActive].classList.remove('is-visible');
+    const card = hexHoverCards[next];
+    fillHexHoverCard(card, hex);
+    // Commit the hidden state first (matters for a just-created card) so
+    // the opacity transition runs instead of popping straight to visible.
+    void card.offsetWidth;
+    card.classList.add('is-visible');
+    hexActive = next;
+    hexActiveEl = hex;
+  }
+  function hideHexDetails() {
+    if (hexActive >= 0) hexHoverCards[hexActive].classList.remove('is-visible');
+    hexActive = -1;
+    hexActiveEl = null;
   }
   const QUAD_CLASS = { tl: 'at-tl', tr: 'at-tr', bl: 'at-bl', br: 'at-br' };
   if (hivesWrap) {
     hivesWrap.addEventListener('mouseover', e => {
       const hex = e.target.closest('.hex');
       if (!hex || !hivesWrap.contains(hex)) return;
-      const card = ensureHexHoverCard();
-      card.querySelector('.hcc-name').textContent = hex.dataset.name || '';
-      card.querySelector('.hcc-role').textContent = hex.dataset.role || '';
-      // Alumni get an extra bracketed period row (e.g. "[2002–2004]").
-      const periodEl = card.querySelector('.hcc-period');
-      if (hex.dataset.period) {
-        periodEl.textContent = `[${hex.dataset.period}]`;
-        periodEl.hidden = false;
-      } else {
-        periodEl.textContent = '';
-        periodEl.hidden = true;
-      }
-      card.classList.remove('at-tl', 'at-tr', 'at-bl', 'at-br');
-      card.classList.add(QUAD_CLASS[hex.dataset.quad] || 'at-tl');
-      card.classList.add('is-visible');
+      showHexDetails(hex);
     });
     hivesWrap.addEventListener('mouseout', e => {
       const hex = e.target.closest('.hex');
       if (!hex) return;
       // Ignore moves that stay within the same hex (child → child).
       if (e.relatedTarget && hex.contains(e.relatedTarget)) return;
-      if (hexHoverCard) hexHoverCard.classList.remove('is-visible');
+      // Short grace period: crossing the gap to a neighbouring hex should
+      // cross-fade, not dip to nothing and back.
+      clearTimeout(hexHideTimer);
+      hexHideTimer = setTimeout(hideHexDetails, 120);
     });
   }
 
@@ -414,7 +443,8 @@
         });
       }
       const photo = card.dataset.photo || '';
-      hex.dataset.name = card.dataset.name || '';
+      // First + last name only (middle names dropped, as on the grid cards).
+      hex.dataset.name = card.dataset.displayName || card.dataset.name || '';
       hex.dataset.role = card.dataset.role || '';
       if (card.dataset.period) hex.dataset.period = card.dataset.period;
       // Which quadrant of the cluster this hex sits in, measured from the
