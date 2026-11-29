@@ -172,6 +172,7 @@
     display: flex; gap: 6px;
     overflow-x: auto;
     z-index: 30;
+    --rail-top-fade: 20px;   /* kept by theme.css's scroll-cue mask */
     background: rgba(255,255,255,.94);
     backdrop-filter: blur(14px);
     -webkit-mask-image: linear-gradient(to top, #000 0%, #000 calc(100% - 20px), transparent 100%);

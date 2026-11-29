@@ -1091,8 +1091,47 @@ a.event-row:hover .event-row-title {
   .footer-bottom { flex-direction: column-reverse; gap: 16px; text-align: center; }
 }
 </style>
+<style>
+/* ── Screen-fit (desktop) ─────────────────────────────────────────────
+   With screen-fit.js each section fills the band under the nav and ↑/↓
+   steps one screen at a time, so spacing, type and media scale with the
+   window height (clamp on vh) until a section fits one screen. */
+@media (min-width:992px) and (min-height:560px){
+.section-intro,.section-approach{padding:clamp(24px,5vh,110px) 0}
+.intro-grid,.approach-grid{align-items:center;gap:clamp(40px,5vw,80px)}
+.intro-left .section-label,.approach-visual-col .section-label{margin-bottom:clamp(10px,1.8vh,20px)}
+.intro-left h2{font-size:clamp(32px,5.4vh,44px);line-height:1.08}
+.approach-visual-col h2{font-size:clamp(28px,4.8vh,36px);line-height:1.15;margin-bottom:clamp(14px,3vh,32px)}
+.intro-video{margin-top:clamp(14px,3vh,32px)}
+/* 16:9 media capped by the screen height left after label + heading. */
+.intro-video,.approach-visual{width:min(100%, calc((100vh - 84px - 250px) * 16 / 9))}
+.intro-right,.approach-text{padding-top:0}
+.intro-right p,.approach-text p{font-size:clamp(17px,2.6vh,21px);line-height:1.65;margin-bottom:clamp(12px,2.2vh,24px)}
+.approach-text p:last-of-type{margin-bottom:clamp(16px,3.4vh,40px)}
+.intro-right .approach-link{margin-top:clamp(16px,3vh,32px)}
+.section-values{padding:clamp(28px,5vh,110px) 0}
+.values-header{margin-bottom:clamp(18px,4.4vh,80px)}
+.values-header .section-label{margin-bottom:clamp(8px,1.6vh,20px)}
+.values-header h2{font-size:clamp(30px,5vh,44px);line-height:1.08}
+.values-grid{gap:clamp(16px,2.6vh,32px)}
+.value-card{padding:clamp(18px,3.4vh,40px) clamp(20px,2.4vw,36px)}
+.value-number{font-size:clamp(36px,6.4vh,64px);margin-bottom:clamp(8px,2vh,24px)}
+.value-card h3{font-size:clamp(20px,3vh,24px);margin-bottom:clamp(8px,1.6vh,16px)}
+.value-card p{font-size:clamp(15px,2.2vh,16px);line-height:1.6}
+.values-cta{margin-top:clamp(18px,4vh,60px)}
+.section-featured{padding:clamp(24px,5vh,100px) 0}
+.featured-header{margin-bottom:clamp(16px,3.6vh,56px)}
+.featured-header h2{font-size:clamp(28px,4.8vh,38px)}
+/* Stats + featured + the live-visitor line share one screen: stats band slimmed, featured header
+   on one line, the 16:10 card row sized to what's left. */
+.section-stats{padding:clamp(14px,3vh,64px) 0}
+.featured-header{max-width:960px}
+.featured-grid{max-width:min(1200px, calc((100vh - 84px - 430px) * 1.6 * 3 + 48px))}
+.featured-cta{margin-top:clamp(12px,2.6vh,40px)}
+}
+</style>
 </head>
-<body>
+<body data-screen-fit>
 
 <!-- ==================== NAVIGATION ==================== -->
 <div id="site-nav-mount"></div>

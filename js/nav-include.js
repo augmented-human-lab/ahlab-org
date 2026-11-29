@@ -24,6 +24,23 @@
     document.head.appendChild(s);
   })();
 
+  // Showcase pages (<body data-screen-fit>): sections sized to whole
+  // screens so ↑/↓ reads like a slideshow.
+  if (document.body && document.body.hasAttribute('data-screen-fit')) {
+    var sf = document.createElement('script');
+    sf.src = '/js/screen-fit.js';
+    document.head.appendChild(sf);
+  }
+
+  // Scroll cues on the docked year bar (phones, tablets, narrow windows).
+  // No-op on pages without a year bar.
+  if (window.matchMedia('(max-width: 991px)').matches) {
+    var rc = document.createElement('script');
+    rc.src = '/js/rail-cues.js';
+    rc.defer = true;
+    document.head.appendChild(rc);
+  }
+
   var mount = document.getElementById('site-nav-mount');
   if (!mount) return;
   fetch('/nav.html', { cache: 'no-cache' })
@@ -46,6 +63,18 @@
       var match = lp === '/' ? (path === '/' || path === '/home/' || path === '/index.html') : path.indexOf(lp) === 0;
       if (match) { a.classList.add('active'); activeLink = a; }
     });
+
+    // Tint the current page in the mobile drawer too.
+    var drawerEl = document.getElementById('navDrawer');
+    if (activeLink && drawerEl) {
+      var activeHref = activeLink.getAttribute('href');
+      drawerEl.querySelectorAll('.nav-drawer-grid a').forEach(function (a) {
+        if (a.getAttribute('href') === activeHref) {
+          a.classList.add('active');
+          a.setAttribute('aria-current', 'page');
+        }
+      });
+    }
 
     if (activeLink && window.innerWidth <= 991) {
       var wrap = nav.querySelector('.nav-links');

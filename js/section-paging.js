@@ -84,7 +84,10 @@
     var els = Array.prototype.filter.call(
       document.querySelectorAll('section, footer'),
       function (el) {
-        return !(el.parentElement && el.parentElement.closest('section')) && isVisible(el);
+        // [data-screen-cont]: shares a screen with the section before it
+        // (screen-fit.js), so it isn't a stop of its own.
+        return !(el.parentElement && el.parentElement.closest('section')) &&
+          !el.hasAttribute('data-screen-cont') && isVisible(el);
       });
     var out = els.map(function (el) {
       var r = el.getBoundingClientRect();
@@ -102,6 +105,77 @@
     });
     out.sort(function (a, b) { return a.pos - b.pos; });
     return out;
+  }
+
+  // ── Block-aware stepping inside a section taller than the screen ──
+  // A plain "one screen height" step slices through whatever sits on the
+  // edge (half a diagram, half a card). Instead, step so the first block
+  // the bottom edge would cut — or the first one starting below it — lands
+  // at the top of the next screen, just under the nav. Nested blocks work
+  // out naturally: a card already aligned at the top is skipped and its
+  // inner paragraphs become the candidates.
+  var BLOCKS = 'h1, h2, h3, h4, p, figure, img, picture, svg, video, iframe, li, ' +
+    'blockquote, article, tr, [class*="-card"], [class*="-item"], [class*="-row"], .container > div';
+  var GAP = 24;   // breathing room left above the block we land on
+
+  function blockRects() {
+    var y = window.scrollY, out = [];
+    var all = document.querySelectorAll(BLOCKS);
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.closest('nav, footer, .site-nav, .nav-drawer, [hidden]')) continue;
+      var r = el.getBoundingClientRect();
+      if (r.height < 8 || r.width < 8) continue;
+      var cs = getComputedStyle(el);
+      if (cs.position === 'fixed' || cs.position === 'sticky') continue;
+      // Measure the content, not the padding: a row whose button is fully
+      // visible isn't "cut" just because its bottom padding runs past the
+      // edge, and we land on its first line rather than its padding.
+      var top = r.top, bottom = r.bottom, kids = el.children;
+      if (kids.length) {
+        top = Infinity; bottom = -Infinity;
+        for (var k = 0; k < kids.length; k++) {
+          var kr = kids[k].getBoundingClientRect();
+          if (kr.height === 0 && kr.width === 0) continue;
+          if (kr.top < top) top = kr.top;
+          if (kr.bottom > bottom) bottom = kr.bottom;
+        }
+        if (top === Infinity) { top = r.top; bottom = r.bottom; }
+      }
+      out.push({ top: top + y, bottom: bottom + y });
+    }
+    return out;
+  }
+
+  function blockStepDown(pos, viewTop, viewBottom, step) {
+    var off = navHeight(), best = Infinity, rects = blockRects();
+    rects.forEach(function (b) {
+      if (b.top <= viewTop + MIN_MOVE) return;           // already at / above the top
+      if (b.bottom - b.top > step) return;               // can't fit anyway
+      if (b.bottom > viewBottom + 1 && b.top < best) best = b.top;  // cut, or below
+    });
+    if (best === Infinity) return pos + step;
+    // Tuck the block above fully behind the solid upper part of the nav —
+    // its lower edge fades, and a sliver of the previous button showing
+    // through there looks like a cut.
+    var prevBottom = -Infinity;
+    rects.forEach(function (b) {
+      if (b.bottom <= best && b.bottom > prevBottom) prevBottom = b.bottom;
+    });
+    var dest = best - off - GAP;
+    if (prevBottom > -Infinity) dest = Math.max(dest, Math.min(prevBottom - off * 0.6, best - off - 4));
+    return Math.min(dest, pos + step);
+  }
+
+  function blockStepUp(pos, step) {
+    var off = navHeight(), dest = pos - step, newTop = dest + off;
+    blockRects().forEach(function (b) {
+      // A block the new top edge would slice: bring all of it into view.
+      if (b.top < newTop && b.bottom > newTop + 1 && b.bottom - b.top <= step) {
+        dest = Math.min(dest, b.top - off - GAP);
+      }
+    });
+    return dest;
   }
 
   // Page scroll is locked (drawer / modal / lightbox open).
@@ -136,10 +210,10 @@
     }
     if (dir > 0) {
       var to = next ? next.pos : max;
-      dest = cutBelow ? Math.min(to, pos + step) : to;
+      dest = cutBelow ? Math.min(to, blockStepDown(pos, viewTop, viewBottom, step)) : to;
     } else {
       var back = prev ? prev.pos : 0;
-      dest = cutAbove ? Math.max(back, pos - step) : back;
+      dest = cutAbove ? Math.max(back, blockStepUp(pos, step)) : back;
     }
     dest = Math.round(Math.min(Math.max(dest, 0), max));
     if (Math.abs(dest - Math.round(pos)) < 2) return;

@@ -53,6 +53,30 @@
     // matchesName() reads it via QuickSearch.matches().
   };
 
+  // ── Auto view (grid ↔ honeycomb) ─────────────────────────
+  // On a desktop window big enough to show a hive comfortably (a
+  // full-screen MacBook window or larger), open in Honeycomb; otherwise
+  // Grid. Re-evaluated on resize, so snapping the window to half the
+  // screen drops back to Grid and maximising it brings the hive back.
+  //
+  // Once the visitor clicks a view button, that choice sticks for the
+  // session — except below the desktop breakpoint, where the toggle is
+  // hidden and the honeycomb has no room, so Grid is forced.
+  const HONEYCOMB_FIT = window.matchMedia(
+    '(hover: hover) and (pointer: fine) and (min-width: 1200px) and (min-height: 600px)');
+  const DESKTOP = window.matchMedia('(min-width: 992px)');
+  const VIEW_PIN_KEY = 'people.view';
+  let manualView = null;
+  try {
+    const v = sessionStorage.getItem(VIEW_PIN_KEY);
+    if (v === 'grid' || v === 'honeycomb') manualView = v;
+  } catch (_) {}
+  function desiredView() {
+    if (!DESKTOP.matches) return 'grid';
+    if (manualView) return manualView;
+    return HONEYCOMB_FIT.matches ? 'honeycomb' : 'grid';
+  }
+
   // ── Filter predicates ────────────────────────────────────
   function matchesYear(card) {
     if (state.year === 'all') return true;
@@ -640,6 +664,9 @@
     if (!btn || btn.disabled) return;
     const view = btn.dataset.view;
     if (view) {
+      // A manual pick wins over the auto view for the rest of the session.
+      manualView = view;
+      try { sessionStorage.setItem(VIEW_PIN_KEY, view); } catch (_) {}
       state.view = view;
       applyFilters();
     }
@@ -693,14 +720,25 @@
   // Relayout hives on resize (grid view needs no resize handling).
   // Passes animate=false — resize shouldn't trigger the bloom on every
   // viewport tick; hexes should just move to their new positions.
+  // If the window crosses the honeycomb-fit threshold (snapped to half
+  // screen, un-maximised, moved to a smaller display…), switch views with
+  // the normal bloom instead of just relaying out.
   let resizeRaf = 0;
   window.addEventListener('resize', () => {
-    if (state.view !== 'honeycomb') return;
     cancelAnimationFrame(resizeRaf);
-    resizeRaf = requestAnimationFrame(() => renderHoneycomb(false));
+    resizeRaf = requestAnimationFrame(() => {
+      const want = desiredView();
+      if (want !== state.view) {
+        state.view = want;
+        applyFilters();
+      } else if (state.view === 'honeycomb') {
+        renderHoneycomb(false);
+      }
+    });
   });
 
   // ── Boot ─────────────────────────────────────────────────
+  state.view = desiredView();
   syncYearNavActive();
   applyFilters();
 

@@ -41,8 +41,8 @@
 <style>
 :root{--color-accent:#6100FF;--color-accent-dark:#4400B3;--color-accent-light:#904DFF;--gradient-start:#00D7EE;--gradient-end:#6100FF;--color-neutral-10:#FFFFFF;--color-neutral-20:#F4F7F9;--color-neutral-30:#EDF0F3;--color-neutral-40:#C9D8E3;--color-neutral-60:#AAAFB6;--color-neutral-70:#838D95;--color-neutral-80:#5E6875;--color-neutral-100:#0E0F11;--color-black:#000;--color-error:#A8071A;--font-display:"neue-haas-grotesk-display",sans-serif;--font-text:"neue-haas-grotesk-text",sans-serif;--radius-sm:8px;--radius:12px;--radius-lg:16px}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;overflow-x:hidden}
-body{font-family:var(--font-text);font-weight:400;font-size:16px;line-height:24px;color:var(--color-neutral-100);background:var(--color-neutral-10);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{font-family:var(--font-text);font-weight:400;font-size:16px;line-height:24px;color:var(--color-neutral-100);background:var(--color-neutral-10);-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit;text-decoration:none}
 img{max-width:100%;height:auto;display:block}
 ul{list-style:none}
@@ -133,8 +133,53 @@ ul{list-style:none}
 .footer-social svg{width:18px;height:18px}
 @media(max-width:767px){.footer-top{grid-template-columns:1fr;gap:40px}.footer-bottom{flex-direction:column-reverse;gap:16px;text-align:center}}
 </style>
+<style>
+/* ── Screen-fit (desktop) ─────────────────────────────────────────────
+   With screen-fit.js each section fills the band under the nav and ↑/↓
+   steps one screen at a time, so spacing, type and media scale with the
+   window height (clamp on vh) until a section fits one screen. */
+@media (min-width:992px) and (min-height:560px){
+.section-positions{padding:clamp(24px,5vh,96px) 0}
+.section-qualities{padding:clamp(28px,5vh,100px) 0}
+.qualities-header{margin-bottom:clamp(18px,4vh,64px)}
+.qualities-header h2{font-size:clamp(30px,5vh,44px);line-height:1.08}
+.quality-card{padding:clamp(18px,3.2vh,36px) clamp(20px,2.2vw,32px)}
+.quality-icon{font-size:clamp(36px,6vh,56px);margin-bottom:clamp(8px,2vh,20px)}
+}
+
+/* ── Positions as a card grid (desktop) ──────────────────────────────
+   Heading | intro on one row, then the five ways in: three cards, then two
+   wider ones (a 6-column grid: spans 2-2-2 / 3-3), so the whole section
+   reads as one screen. Each card: number + title + action on one row, the
+   description underneath from the card's left edge. Separation by surface
+   and spacing, no divider lines. */
+@media (min-width:992px){
+.section-positions .container{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(10px,1.8vh,20px)}
+.positions-intro{grid-column:1/-1;max-width:none;margin:0 0 clamp(6px,1.6vh,24px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(32px,4vw,64px);align-items:end}
+.positions-intro .section-label{grid-column:1/-1;margin-bottom:clamp(8px,1.4vh,16px)}
+.positions-intro h2{font-size:clamp(28px,4.8vh,40px);line-height:1.08;margin:0}
+.positions-intro p{font-size:clamp(15px,2.2vh,18px);line-height:1.6;margin:0}
+.position-row{grid-column:span 2;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;align-content:start;column-gap:12px;row-gap:clamp(8px,1.6vh,14px);padding:clamp(16px,2.8vh,28px) clamp(18px,1.8vw,26px);border:0;border-radius:var(--radius-lg);background:var(--color-neutral-20);transition:background .3s}
+.position-row:last-child{border:0}
+.position-row:nth-of-type(n+5){grid-column:span 3}
+.position-row:hover{background:#EBEFF3}
+/* Header row: number + title on the left, the action on the right. */
+.position-row .pos-meta{grid-column:1;grid-row:1;display:flex;align-items:baseline;gap:12px;min-width:0;align-self:center}
+.position-row .pos-number{font-size:clamp(22px,3.4vh,30px);margin:0;color:var(--color-neutral-40)}
+.position-row h3{font-size:clamp(17px,2.5vh,20px);line-height:1.2}
+.position-row .pos-body{display:contents}
+.position-row .pos-body p{grid-column:1/-1;grid-row:2;font-size:clamp(14px,2vh,16px);line-height:1.55;margin:0;color:var(--color-neutral-80)}
+.position-row .pos-body a.pos-apply{grid-column:2;grid-row:1;align-self:center;margin:0;padding:6px 14px;font-size:14px;border-radius:999px;white-space:nowrap}
+}
+/* Narrow desktop: two cards a row (the fifth full width) so titles never
+   run under the action button. */
+@media (min-width:992px) and (max-width:1199px){
+.position-row,.position-row:nth-of-type(n+5){grid-column:span 3}
+.position-row:nth-of-type(6){grid-column:1/-1}
+}
+</style>
 </head>
-<body>
+<body data-screen-fit>
 
 <div id="site-nav-mount"></div>
 <script src="/js/nav-include.js"></script>
@@ -169,7 +214,6 @@ ul{list-style:none}
         <p>We are open to curious, hardworking students who are not over-committed with other work. Please look at our <a href="/projects/">projects</a> to find out more about what we do, and read about <a href="https://interactions.acm.org/archive/view/january-february-2025/assistive-augmentation-fundamentally-transforming-human-ability" target="_blank">Assistive Augmentation</a>.</p>
         <a href="https://docs.google.com/forms/d/e/1FAIpQLSd7-BXkjVxggnYZuV1I8mQKeEEIHEQE370B4vqGIdfg5QNt9A/viewform" target="_blank" class="pos-apply">
           Apply Now
-          <svg width="8" height="16" viewBox="0 0 8 16" fill="none"><path d="M1 1L6 8L1 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </a>
       </div>
     </div>
@@ -183,7 +227,6 @@ ul{list-style:none}
         <p>As a PhD student, you will be working in the broader area of <a href="https://interactions.acm.org/archive/view/january-february-2025/assistive-augmentation-fundamentally-transforming-human-ability" target="_blank">Assistive Augmentation</a>. Please make sure that your Statement of Purpose is aligned with this vision. Best to reach out via our application form prior to formally applying through <a href="https://www.comp.nus.edu.sg/programmes/pg/phdcs/" target="_blank">NUS Computer Science</a>.</p>
         <a href="https://docs.google.com/forms/d/e/1FAIpQLSd7-BXkjVxggnYZuV1I8mQKeEEIHEQE370B4vqGIdfg5QNt9A/viewform" target="_blank" class="pos-apply">
           Apply Now
-          <svg width="8" height="16" viewBox="0 0 8 16" fill="none"><path d="M1 1L6 8L1 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </a>
       </div>
     </div>
@@ -197,7 +240,6 @@ ul{list-style:none}
         <p>We may have full-time positions (Research Fellow, Research Assistant) coming up. We are particularly keen to hire those interested in Assistive Tech, Cognitive Augmentation, Human-Centered AI, Interaction Design, and Wearable & Ubiquitous Computing.</p>
         <a href="https://docs.google.com/forms/d/e/1FAIpQLSd7-BXkjVxggnYZuV1I8mQKeEEIHEQE370B4vqGIdfg5QNt9A/viewform" target="_blank" class="pos-apply">
           Apply Now
-          <svg width="8" height="16" viewBox="0 0 8 16" fill="none"><path d="M1 1L6 8L1 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </a>
       </div>
     </div>
@@ -211,7 +253,6 @@ ul{list-style:none}
         <p>We have limited openings for visiting researchers and interns (undergraduate or graduate students). These are typically self-funded positions.</p>
         <a href="https://docs.google.com/forms/d/e/1FAIpQLSd7-BXkjVxggnYZuV1I8mQKeEEIHEQE370B4vqGIdfg5QNt9A/viewform" target="_blank" class="pos-apply">
           Apply Now
-          <svg width="8" height="16" viewBox="0 0 8 16" fill="none"><path d="M1 1L6 8L1 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </a>
       </div>
     </div>
@@ -225,7 +266,6 @@ ul{list-style:none}
         <p>Augmented Human Lab has had very successful collaborations with industry. We welcome new industry collaborations. If interested, please reach out directly.</p>
         <a href="mailto:suranga@ahlab.org" class="pos-apply">
           Contact Us
-          <svg width="8" height="16" viewBox="0 0 8 16" fill="none"><path d="M1 1L6 8L1 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </a>
       </div>
     </div>
