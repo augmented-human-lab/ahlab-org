@@ -1,0 +1,19 @@
+{
+  "id": "/donate/",
+  "name": "Journey of a gift · Augmented Human Lab",
+  "short_name": "AHL Gift",
+  "description": "Follow one gift to the Augmented Human Lab endowment at NUS and see the assistive technology research it funds every year.",
+  "start_url": "/donate/",
+  "scope": "/donate/",
+  "display": "standalone",
+  "theme_color": "#120B18",
+  "background_color": "#120B18",
+  "lang": "en",
+  "categories": ["education"],
+  "icons": [
+    { "src": "favicon.svg",           "sizes": "any",     "type": "image/svg+xml" },
+    { "src": "icon-192.png",          "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png",          "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
